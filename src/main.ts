@@ -2,8 +2,9 @@ import { MarkdownView, Notice, Plugin, TFile, type WorkspaceLeaf } from 'obsidia
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { readPlace, ScrollFollower } from './follow';
-import { buildOutline, chainWhere, headingKey, placeChain, sameRow, toMarkdownList, type Outline, type OutlineItem, type OutlineOptions } from './outline';
-import { SPONSORS, bindPro, isPro, onProChange, resetPro, proNotice } from './pro';
+import { BrokenEmbedAuditModal } from './audit-modal';
+import { MAX_DEPTH, buildOutline, chainWhere, collectBrokenEmbeds, headingKey, placeChain, sameRow, toMarkdownList, type BrokenEmbedEntry, type Outline, type OutlineItem, type OutlineOptions } from './outline';
+import { SPONSORS, bindPro, isPro, onProChange, resetPro, showUpgradeNotice } from './pro';
 import { DEFAULT_SETTINGS, EmbedOutlineSettingTab, normalizeSettings, type EmbedOutlineSettings } from './settings';
 import { collect } from './source';
 import { EmbedOutlineView, VIEW_TYPE } from './view';
@@ -62,6 +63,15 @@ export default class EmbedOutlinePlugin extends Plugin {
 			checkCallback: (checking) => {
 				if (!this.last) return false;
 				if (!checking) void this.copyOutline();
+				return true;
+			},
+		});
+		this.addCommand({
+			id: 'audit-broken-embeds',
+			name: 'Audit broken embeds (up to 5 levels)',
+			checkCallback: (checking) => {
+				if (!this.rootPath) return false;
+				if (!checking) void this.auditBrokenEmbeds();
 				return true;
 			},
 		});
@@ -292,7 +302,7 @@ export default class EmbedOutlinePlugin extends Plugin {
 	/** Pro: copies the outline as a nested Markdown list with a link to each heading. */
 	async copyOutline(): Promise<string | null> {
 		if (!isPro()) {
-			proNotice('Copying the outline is a pro feature.');
+			showUpgradeNotice('Copying the outline is a Pro feature.', 'copy-outline');
 			return null;
 		}
 		const o = this.last;
@@ -313,6 +323,33 @@ export default class EmbedOutlinePlugin extends Plugin {
 			new Notice('Could not write to the clipboard. Click in the app window and try again.');
 		}
 		return text;
+	}
+
+	/** Pro: audits broken and cyclic embeds up to 5 levels deep and opens a report modal with jump-to-note links. */
+	async auditBrokenEmbeds(surface = 'audit-command'): Promise<BrokenEmbedEntry[] | null> {
+		if (!isPro()) {
+			showUpgradeNotice('Broken-embed audit report is a Pro feature.', surface);
+			return null;
+		}
+		const path = this.rootPath ?? this.app.workspace.getActiveFile()?.path ?? null;
+		const file = path ? this.app.vault.getFileByPath(path) : null;
+		if (!file) return null;
+		const src = await collect(this.app, file.path, MAX_DEPTH);
+		const outline = buildOutline(file.path, src, {
+			callouts: false,
+			listHeadings: false,
+			maxDepth: MAX_DEPTH,
+			words: false,
+			broken: true,
+		});
+		const entries = collectBrokenEmbeds(outline);
+		new BrokenEmbedAuditModal(this.app, file.path, entries, async (entry) => {
+			const target = this.app.vault.getFileByPath(entry.sourcePath);
+			if (target instanceof TFile) {
+				await this.app.workspace.getLeaf(false).openFile(target, { eState: { line: entry.line } });
+			}
+		}).open();
+		return entries;
 	}
 }
 

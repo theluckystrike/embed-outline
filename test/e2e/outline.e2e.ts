@@ -120,6 +120,8 @@ describe(`${pluginId} in the real app`, function () {
 		expect(s.stats).toBe('5 embeds');
 		expect(s.hint).toBe('1 embed sits inside embedded notes. Pro opens them.');
 		expect(s.texts).toContain('Chapter 4 > The storm');
+		const proHref = await browser.execute(() => document.querySelector<HTMLAnchorElement>('.embed-outline-pro-link')?.getAttribute('href') ?? '');
+		expect(proHref).toBe('https://notemods.com/pro/go?p=embed-outline&s=locked-embeds');
 	});
 
 	it('free search shows an embedded heading with its parent rows and keeps its jump target', async function () {
@@ -232,6 +234,17 @@ describe(`${pluginId} in the real app`, function () {
 		expect(lines).toContain('\t\t\t- [[Chapter 1#Chapter 1 Arrival|Chapter 1: Arrival]] (99 words)');
 		expect(lines).toContain('\t\t- Missing note: `Acknowledgments`');
 		expect(lines.filter(Boolean).length).toBe(MANUSCRIPT_PRO.length);
+	});
+
+	it('pro: opens the broken-embed audit report with jump-to-note link', async function () {
+		await browser.executeObsidianCommand(`${pluginId}:audit-broken-embeds`);
+		await browser.$('.embed-outline-audit').waitForDisplayed({ timeout: 5000 });
+		const modalText = await browser.$('.embed-outline-audit').getText();
+		expect(modalText).toContain('1 broken embed found across up to 5 levels of nesting.');
+		expect(modalText).toContain('No such note');
+		expect(modalText).toContain('Acknowledgments');
+		await browser.$('.embed-outline-audit .embed-outline-audit-jump').click();
+		await browser.waitUntil(async () => (await cursorLine()).path === MANUSCRIPT, { timeout: 5000, timeoutMsg: 'jump-to-note did not open Manuscript' });
 	});
 
 	it('pro off again: back to the free outline', async function () {

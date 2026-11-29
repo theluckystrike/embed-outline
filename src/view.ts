@@ -1,6 +1,6 @@
 import { ItemView, Platform, setIcon, setTooltip, type WorkspaceLeaf } from 'obsidian';
 import { filterOutline, visibleRow, type Outline, type OutlineItem } from './outline';
-import { isPro } from './pro';
+import { isPro, proGoUrl } from './pro';
 import type EmbedOutlinePlugin from './main';
 
 export const VIEW_TYPE = 'embed-outline';
@@ -228,6 +228,14 @@ export class EmbedOutlineView extends ItemView {
 		if (!isPro() && o.locked > 0) {
 			const n = o.locked;
 			el.createDiv({ cls: 'embed-outline-hint', text: `${n} ${n === 1 ? 'embed sits' : 'embeds sit'} inside embedded notes. Pro opens them.` });
+			const card = el.createDiv({ cls: 'embed-outline-pro-card' });
+			card.createSpan({ text: 'Audit broken embeds up to 5 levels deep and unlock nested outlines. ' });
+			card.createEl('a', {
+				cls: 'embed-outline-pro-link',
+				text: 'Get Pro',
+				href: proGoUrl('locked-embeds'),
+				attr: { target: '_blank', rel: 'noopener' },
+			});
 		}
 		if (o.truncated) el.createDiv({ cls: 'embed-outline-hint', text: 'This outline is very long, so some notes, rows or embedded word counts are left out.' });
 		const tree = el.createDiv({ cls: 'embed-outline-tree', attr: { role: 'tree' } });
@@ -246,6 +254,9 @@ export class EmbedOutlineView extends ItemView {
 		const fold = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Fold all' } });
 		setIcon(fold, 'chevrons-down-up');
 		fold.addEventListener('click', () => this.foldAll());
+		const audit = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Audit broken embeds (pro feature)', 'data-action': 'audit-broken' } });
+		setIcon(audit, 'alert-triangle');
+		audit.addEventListener('click', () => void this.plugin.auditBrokenEmbeds('header-audit'));
 		const copy = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Copy as a Markdown list (pro feature)' } });
 		setIcon(copy, 'copy');
 		copy.addEventListener('click', () => void this.plugin.copyOutline());

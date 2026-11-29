@@ -30,7 +30,7 @@ Select the Embed outline tab, or run the command "Open the outline panel". Each 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/embed-outline/HEAD/docs/embed-outline.gif" alt="The outline of a manuscript note with its embedded chapters, a click into a chapter, then word counts with Pro" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=embed-outline) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=embed-outline).
+Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=embed-outline) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=embed-outline).
 
 ### Embedded notes in the outline
 
@@ -98,6 +98,8 @@ Links count as their visible text. Code, comments, front matter, URLs and callou
 
 Pro marks embeds with missing notes, headings or block IDs. It also marks loops, such as two notes that embed each other. Without Pro, these embeds are left out.
 
+Run "Audit broken embeds (up to 5 levels)" or select the alert button in the panel header to open a broken-embed audit report. Each entry shows the reason, the nesting path up to 5 levels deep, and a link that opens the source note at that line. You can also copy the report as Markdown.
+
 ### Copy as a Markdown list (Pro)
 
 <img src="https://raw.githubusercontent.com/theluckystrike/embed-outline/HEAD/docs/copy.png" alt="A new note with the outline pasted as a nested list of links to each heading, with word counts" width="720">
@@ -125,7 +127,7 @@ The outline follows the last open note and updates after it or an embed changes.
 
 To get Pro:
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=embed-outline). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=embed-outline). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In settings, select "Sign in with GitHub" and enter the code at github.com/login/device.
 
 Refresh after a new sponsorship. Without Pro, the free outline keeps working.
@@ -149,15 +151,15 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 
 ### Does it replace the core Outline?
 
-No. Both can be open at the same time. Embed Outline only reads your notes and never changes them.
+No. Both stay open together. Embed Outline only reads notes.
 
 ### Is it slow on a long book?
 
-It reads only the open note and the notes it embeds, from the cache of the app. It stops at 400 notes and 5,000 rows, and word counts stop after 20,000 embedded parts. A line at the top tells you when a limit applies.
+It reads cached metadata for the open note and its embeds, stopping at 400 notes, 5,000 rows, or 20,000 embedded parts.
 
-### Why does a row say "No such heading" when the embed shows in the note?
+### Why does a row say "No such heading"?
 
-The heading text must match after the app removes special characters such as `:` and `#`. Check for a renamed heading.
+Heading text must match after Obsidian strips `:` and `#`. Check for a renamed heading.
 
 ## Payment, account and network
 
@@ -165,7 +167,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=embed-outline. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=embed-outline&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Embed Outline makes no network requests. Sign in uses the GitHub device flow. Embed Outline sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 
@@ -177,9 +179,9 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Plugin page: [embed-outline](https://notemods.com/plugins/embed-outline/).
 
-Report bugs and feature requests in the issue tracker. Include your Obsidian version, the embed as written and what the outline showed.
+Report bugs in the issue tracker with your Obsidian version and embed text.
 
-To build from source:
+Build from source:
 
 ```
 npm ci

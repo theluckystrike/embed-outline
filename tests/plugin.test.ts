@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import EmbedOutlinePlugin from '../src/main';
-import { MAX_DEPTH } from '../src/outline';
-import { PRO_UI, SPONSORS, bindPro, isPro, onProChange, resetPro } from '../src/pro';
+import { MAX_DEPTH, brokenAuditMarkdown, collectBrokenEmbeds, type Outline } from '../src/outline';
+import { PRO_UI, SPONSORS, bindPro, isPro, onProChange, proGoUrl, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import { noteData } from '../src/source';
 import { brokenLabel, embedLabel } from '../src/view';
@@ -135,5 +135,131 @@ describe('row labels', () => {
 		expect(brokenLabel({ ...base, kind: 'broken', text: '', link: 'A#H', missing: 'heading' })).toBe('No such heading: A > H');
 		expect(brokenLabel({ ...base, kind: 'broken', text: '', link: 'A#^b', missing: 'block' })).toBe('No such block: A > ^b');
 		expect(brokenLabel({ ...base, kind: 'cycle', text: '', link: 'Loop' })).toBe('Embeds itself: Loop');
+	});
+});
+
+describe('broken-embed audit report and /pro/go link', () => {
+	it('builds measured /pro/go upgrade URLs for each surface', () => {
+		expect(proGoUrl('locked-embeds')).toBe('https://notemods.com/pro/go?p=embed-outline&s=locked-embeds');
+		expect(proGoUrl('header-audit')).toBe('https://notemods.com/pro/go?p=embed-outline&s=header-audit');
+	});
+
+	it('collects nested broken and cyclic embeds up to 5 levels with nesting trails and Markdown output', () => {
+		const outline: Outline = {
+			path: 'Book/Root.md',
+			embeds: 4,
+			broken: 2,
+			locked: 0,
+			paths: ['Book/Root.md', 'Book/L1.md', 'Book/L2.md', 'Book/L3.md', 'Book/L4.md'],
+			truncated: false,
+			items: [
+				{
+					kind: 'embed',
+					text: 'L1',
+					link: 'L1',
+					path: 'Book/L1.md',
+					line: 0,
+					rootLine: 2,
+					level: 0,
+					depth: 1,
+					children: [
+						{
+							kind: 'embed',
+							text: 'L2',
+							link: 'L2',
+							path: 'Book/L2.md',
+							line: 0,
+							rootLine: 2,
+							level: 0,
+							depth: 2,
+							children: [
+								{
+									kind: 'broken',
+									text: 'Missing#Sec',
+									link: 'Missing#Sec',
+									missing: 'heading',
+									path: 'Book/L2.md',
+									line: 7,
+									rootLine: 2,
+									level: 0,
+									depth: 3,
+									children: [],
+								},
+								{
+									kind: 'embed',
+									text: 'L3',
+									link: 'L3',
+									path: 'Book/L3.md',
+									line: 0,
+									rootLine: 2,
+									level: 0,
+									depth: 3,
+									children: [
+										{
+											kind: 'embed',
+											text: 'L4',
+											link: 'L4',
+											path: 'Book/L4.md',
+											line: 0,
+											rootLine: 2,
+											level: 0,
+											depth: 4,
+											children: [
+												{
+													kind: 'cycle',
+													text: 'Root',
+													link: 'Root',
+													path: 'Book/L4.md',
+													line: 12,
+													rootLine: 2,
+													level: 0,
+													depth: 5,
+													children: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
+		};
+
+		const entries = collectBrokenEmbeds(outline);
+		expect(entries).toEqual([
+			{
+				kind: 'broken',
+				link: 'Missing#Sec',
+				missing: 'heading',
+				sourcePath: 'Book/L2.md',
+				line: 7,
+				rootLine: 2,
+				depth: 3,
+				trail: ['Root', 'L1', 'L2'],
+			},
+			{
+				kind: 'cycle',
+				link: 'Root',
+				missing: undefined,
+				sourcePath: 'Book/L4.md',
+				line: 12,
+				rootLine: 2,
+				depth: 5,
+				trail: ['Root', 'L1', 'L2', 'L3', 'L4'],
+			},
+		]);
+
+		const md = brokenAuditMarkdown('Book/Root.md', entries);
+		expect(md).toContain('2 issues, up to 5 levels');
+		expect(md).toContain('No such heading: `![[Missing#Sec]]` in [[L2]] (line 8, level 3: Root > L1 > L2)');
+		expect(md).toContain('Embeds itself: `![[Root]]` in [[L4]] (line 13, level 5: Root > L1 > L2 > L3 > L4)');
+	});
+
+	it('gates auditBrokenEmbeds behind Pro', async () => {
+		const app = App.createConfigured__({ files: { 'Root.md': '# Root\n![[Gone]]\n' } });
+		const plugin = new EmbedOutlinePlugin(app as never, manifest as never);
+		expect(await plugin.auditBrokenEmbeds()).toBeNull();
 	});
 });

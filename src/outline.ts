@@ -534,3 +534,74 @@ export function visibleRow(chain: readonly OutlineItem[], folded: (row: OutlineI
 	}
 	return out;
 }
+
+/** One broken or cyclic embed found during a nested audit (up to MAX_DEPTH levels). */
+export interface BrokenEmbedEntry {
+	kind: 'broken' | 'cycle';
+	link: string;
+	missing?: 'note' | 'heading' | 'block';
+	/** Note path that contains the broken embed line. */
+	sourcePath: string;
+	/** 0-based line number in sourcePath. */
+	line: number;
+	/** 0-based line number in the root note. */
+	rootLine: number;
+	/** Nesting level (1 = direct embed in root note, up to MAX_DEPTH). */
+	depth: number;
+	/** Short note names from the root note down to the note that holds this broken embed. */
+	trail: string[];
+}
+
+function shortNoteName(path: string): string {
+	return path.split('/').pop()?.replace(/\.md$/i, '') ?? path;
+}
+
+/** Collects every broken and cyclic embed from an outline in document order, with its nesting trail. */
+export function collectBrokenEmbeds(outline: Outline): BrokenEmbedEntry[] {
+	const out: BrokenEmbedEntry[] = [];
+	const rootName = shortNoteName(outline.path);
+	const walk = (items: readonly OutlineItem[], trail: string[]): void => {
+		for (const it of items) {
+			if (it.kind === 'broken' || it.kind === 'cycle') {
+				out.push({
+					kind: it.kind,
+					link: it.link ?? it.text,
+					missing: it.missing,
+					sourcePath: it.path,
+					line: it.line,
+					rootLine: it.rootLine,
+					depth: it.depth,
+					trail,
+				});
+			} else if (it.kind === 'embed') {
+				walk(it.children, [...trail, shortNoteName(it.path)]);
+			} else if (it.children.length) {
+				walk(it.children, trail);
+			}
+		}
+	};
+	walk(outline.items, [rootName]);
+	return out;
+}
+
+/** Human-readable reason for a broken or cyclic embed entry. */
+export function brokenEmbedReason(entry: Pick<BrokenEmbedEntry, 'kind' | 'missing'>): string {
+	if (entry.kind === 'cycle') return 'Embeds itself';
+	if (entry.missing === 'heading') return 'No such heading';
+	if (entry.missing === 'block') return 'No such block';
+	return 'No such note';
+}
+
+/** Formats a broken-embed audit report as a Markdown list with source links and nesting trails. */
+export function brokenAuditMarkdown(rootPath: string, entries: readonly BrokenEmbedEntry[]): string {
+	const name = shortNoteName(rootPath);
+	if (entries.length === 0) return `No broken embeds found in [[${name}]] (checked up to ${MAX_DEPTH} levels).\n`;
+	const lines = [
+		`Broken embed audit for [[${name}]] (${entries.length} ${entries.length === 1 ? 'issue' : 'issues'}, up to ${MAX_DEPTH} levels):`,
+		...entries.map((e) => {
+			const src = shortNoteName(e.sourcePath);
+			return `- ${brokenEmbedReason(e)}: \`![[${e.link}]]\` in [[${src}]] (line ${e.line + 1}, level ${e.depth}: ${e.trail.join(' > ')})`;
+		}),
+	];
+	return `${lines.join('\n')}\n`;
+}
