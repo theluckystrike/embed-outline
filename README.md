@@ -116,12 +116,11 @@ It needs Obsidian 1.13.4 or newer. It was tested on desktop with Obsidian 1.13.4
 
 ## Usage
 
+
 1. Turn on the plugin. The outline gets a tab in the right sidebar.
 2. Open a note that embeds other notes.
 3. Select the Embed outline tab, or run the command "Open the outline panel".
 4. Click a row to go to it.
-
-The outline follows the last open note and updates after it or an embed changes.
 
 ## Pro
 
@@ -153,13 +152,16 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 
 No. Both stay open together. Embed Outline only reads notes.
 
-### Is it slow on a long book?
+## NoteMods Pro
 
-It reads cached metadata for the open note and its embeds, stopping at 400 notes, 5,000 rows, or 20,000 embedded parts.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Why does a row say "No such heading"?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-Heading text must match after Obsidian strips `:` and `#`. Check for a renamed heading.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
@@ -194,7 +196,3 @@ The tests check 34 golden cases for the outline and search rules, and an end-to-
 ## License
 
 MIT
-
-## Community
-
-Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
