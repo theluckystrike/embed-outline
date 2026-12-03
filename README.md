@@ -30,7 +30,7 @@ Select the Embed outline tab, or run the command "Open the outline panel". Each 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/embed-outline/HEAD/docs/embed-outline.gif" alt="The outline of a manuscript note with its embedded chapters, a click into a chapter, then word counts with Pro" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=embed-outline) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=embed-outline).
+Pro costs $29 once or $9 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=embed-outline) or [$29 once offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=embed-outline).
 
 ### Embedded notes in the outline
 
@@ -126,7 +126,7 @@ It needs Obsidian 1.13.4 or newer. It was tested on desktop with Obsidian 1.13.4
 
 To get Pro:
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=embed-outline). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=embed-outline). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In settings, select "Sign in with GitHub" and enter the code at github.com/login/device.
 
 Refresh after a new sponsorship. Without Pro, the free outline keeps working.
@@ -154,7 +154,7 @@ No. Both stay open together. Embed Outline only reads notes.
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&amount=29), before the next tier moves to $49 and then $79.
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and then $79.
 
 | Plan | Price | Included |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
