@@ -68,7 +68,8 @@ function scroller(view: MarkdownView): HTMLElement {
 
 /** Reads where the top of the visible area of a note view is: a line of the note, or a place inside a top-level embed. */
 export function readPlace(view: MarkdownView): ViewPlace {
-	const line = Math.max(0, Math.floor(view.currentMode.getScroll() || 0));
+	const raw = view.currentMode.getScroll();
+	const line = typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
 	const box = scroller(view);
 	const top = box.getBoundingClientRect().top + PLACE_SLACK_PX;
 	for (const el of Array.from(box.querySelectorAll<HTMLElement>('.markdown-embed'))) {

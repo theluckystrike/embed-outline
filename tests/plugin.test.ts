@@ -4,7 +4,7 @@ import EmbedOutlinePlugin from '../src/main';
 import { MAX_DEPTH, brokenAuditMarkdown, collectBrokenEmbeds, type Outline } from '../src/outline';
 import { PRO_UI, SPONSORS, bindPro, isPro, onProChange, proGoUrl, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
-import { noteData } from '../src/source';
+import { collect, noteData } from '../src/source';
 import { brokenLabel, embedLabel } from '../src/view';
 import manifest from '../manifest.json';
 
@@ -261,5 +261,27 @@ describe('broken-embed audit report and /pro/go link', () => {
 		const app = App.createConfigured__({ files: { 'Root.md': '# Root\n![[Gone]]\n' } });
 		const plugin = new EmbedOutlinePlugin(app as never, manifest as never);
 		expect(await plugin.auditBrokenEmbeds()).toBeNull();
+	});
+
+	it('strips UTF-8 BOM and CRLF in noteData', () => {
+		const pos = (line: number) => ({ start: { line, col: 0, offset: 0 }, end: { line, col: 0, offset: 0 } });
+		const cache = {
+			sections: [{ type: 'callout', position: pos(0) }],
+		};
+		const data = noteData('Bom.md', '\uFEFF> [!note] First\r\nBody\r\n', cache as never);
+		expect(data.lines[0]).toBe('> [!note] First');
+		expect(data.callouts).toEqual([{ line: 0, type: 'note', title: 'First' }]);
+	});
+
+	it('collect handles NaN maxDepth and skips unreadable embedded files without throwing', async () => {
+		const app = App.createConfigured__({ files: { 'Root.md': '# Root\n![[BrokenRead]]\n', 'BrokenRead.md': '# Sub\n' } });
+		const origRead = app.vault.cachedRead.bind(app.vault);
+		vi.spyOn(app.vault, 'cachedRead').mockImplementation(async (file) => {
+			if (file.path === 'BrokenRead.md') throw new Error('EIO');
+			return origRead(file);
+		});
+		const src = await collect(app as never, 'Root.md', Number.NaN);
+		expect(src.note('Root.md')).not.toBeNull();
+		expect(src.note('BrokenRead.md')).toBeNull();
 	});
 });

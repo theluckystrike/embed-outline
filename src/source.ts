@@ -7,7 +7,7 @@ export const MAX_NOTES = 400;
 
 /** Note data from the note text and its metadata cache entry. */
 export function noteData(path: string, text: string, cache: CachedMetadata | null): NoteData {
-	const lines = text.split(/\r?\n/);
+	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
 	const headings = (cache?.headings ?? []).map((h) => ({ text: h.heading, level: h.level, line: h.position.start.line }));
 	const embeds = (cache?.embeds ?? []).map((e) => ({ link: e.link, line: e.position.start.line }));
 	const callouts: NoteData['callouts'] = [];
@@ -54,12 +54,16 @@ export function resolveTarget(app: App, link: string, fromPath: string, lineCoun
  */
 export async function collect(app: App, rootPath: string, maxDepth: number): Promise<OutlineSource> {
 	const notes = new Map<string, NoteData>();
-	const read = async (file: TFile): Promise<NoteData> => {
+	const read = async (file: TFile): Promise<NoteData | null> => {
 		const hit = notes.get(file.path);
 		if (hit) return hit;
-		const data = noteData(file.path, await app.vault.cachedRead(file), app.metadataCache.getFileCache(file));
-		notes.set(file.path, data);
-		return data;
+		try {
+			const data = noteData(file.path, await app.vault.cachedRead(file), app.metadataCache.getFileCache(file));
+			notes.set(file.path, data);
+			return data;
+		} catch {
+			return null;
+		}
 	};
 	const lineCount = (path: string): number => notes.get(path)?.lines.length ?? Number.MAX_SAFE_INTEGER;
 	const src: OutlineSource = {
@@ -68,8 +72,10 @@ export async function collect(app: App, rootPath: string, maxDepth: number): Pro
 	};
 	const root = app.vault.getFileByPath(rootPath);
 	if (!root) return src;
-	let frontier = [await read(root)];
-	const depth = Math.max(1, Math.min(MAX_DEPTH, maxDepth));
+	const rootData = await read(root);
+	if (!rootData) return src;
+	let frontier = [rootData];
+	const depth = Math.max(1, Math.min(MAX_DEPTH, Number.isFinite(maxDepth) ? Math.floor(maxDepth) : 1));
 	for (let level = 0; level < depth && frontier.length > 0; level++) {
 		const next: NoteData[] = [];
 		for (const n of frontier) {
@@ -81,7 +87,8 @@ export async function collect(app: App, rootPath: string, maxDepth: number): Pro
 					src.truncated = true;
 					return src;
 				}
-				next.push(await read(f));
+				const embedded = await read(f);
+				if (embedded) next.push(embedded);
 			}
 		}
 		frontier = next;

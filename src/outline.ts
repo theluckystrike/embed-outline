@@ -158,7 +158,7 @@ export function plainInline(text: string): string {
 
 /** Words in lines [start, end) of a note, embeds not included. Chinese and Japanese characters count one each. */
 export function wordsIn(lines: readonly string[], start: number, end: number): number {
-	if (end <= start) return 0;
+	if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
 	// The [!type] marker of a callout is syntax, not a word.
 	const text = lines
 		.slice(Math.max(0, start), Math.min(lines.length, end))
@@ -180,7 +180,8 @@ interface Entry {
 
 /** End line (exclusive) of the section of heading i: the next heading of the same or a higher level, or the end. */
 export function sectionEnd(note: NoteData, i: number, limit = note.lines.length): number {
-	const h = note.headings[i]!;
+	const h = note.headings[i];
+	if (!h) return limit;
 	for (let j = i + 1; j < note.headings.length; j++) {
 		const n = note.headings[j]!;
 		if (n.line >= limit) break;
@@ -342,7 +343,7 @@ export function filterOutline(
 	label: (row: OutlineItem) => string = (row) => row.text,
 	origins?: Map<OutlineItem, OutlineItem>,
 ): { items: OutlineItem[]; matches: number } {
-	const needle = query.trim().normalize('NFC').toLowerCase();
+	const needle = (query ?? '').trim().normalize('NFC').toLowerCase();
 	if (!needle) return { items: [...items], matches: 0 };
 	let matches = 0;
 	const walk = (rows: readonly OutlineItem[]): OutlineItem[] => {
@@ -492,12 +493,13 @@ function headingRows(items: readonly OutlineItem[], out: OutlineItem[] = []): Ou
  */
 export function placeChain(items: readonly OutlineItem[], place: ViewPlace): OutlineItem[] {
 	const own = ownRows(items);
+	const line = Number.isFinite(place.line) ? place.line : 0;
 	if (place.kind === 'embed') {
 		const embeds = own.filter((r) => r.kind === 'embed');
 		const named = place.link === undefined ? [] : embeds.filter((r) => r.link === place.link);
 		const pool = named.length ? named : embeds;
 		let embed: OutlineItem | null = null;
-		for (const r of pool) if (!embed || Math.abs(r.rootLine - place.line) < Math.abs(embed.rootLine - place.line)) embed = r;
+		for (const r of pool) if (!embed || Math.abs(r.rootLine - line) < Math.abs(embed.rootLine - line)) embed = r;
 		if (embed) {
 			const rows = headingRows(embed.children);
 			let next = 0;
@@ -517,7 +519,7 @@ export function placeChain(items: readonly OutlineItem[], place: ViewPlace): Out
 		}
 	}
 	let last: OutlineItem | null = null;
-	for (const r of own) if (r.rootLine <= place.line) last = r;
+	for (const r of own) if (r.rootLine <= line) last = r;
 	return last ? chainWhere(items, (r) => r === last) : [];
 }
 
@@ -553,7 +555,7 @@ export interface BrokenEmbedEntry {
 }
 
 function shortNoteName(path: string): string {
-	return path.split('/').pop()?.replace(/\.md$/i, '') ?? path;
+	return path.split(/[/\\]/).filter(Boolean).pop()?.replace(/\.md$/i, '') ?? path;
 }
 
 /** Collects every broken and cyclic embed from an outline in document order, with its nesting trail. */

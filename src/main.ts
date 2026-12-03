@@ -109,7 +109,11 @@ export default class EmbedOutlinePlugin extends Plugin {
 	}
 
 	onunload(): void {
-		if (this.timer !== null) window.clearTimeout(this.timer);
+		if (this.timer !== null) {
+			window.clearTimeout(this.timer);
+			this.timer = null;
+		}
+		this.generation++;
 		resetPro();
 	}
 
@@ -287,12 +291,14 @@ export default class EmbedOutlinePlugin extends Plugin {
 		}
 		const view = await this.rootView();
 		if (!view) return;
+		const targetRoot = this.rootPath;
 		this.app.workspace.setActiveLeaf(view.leaf, { focus: true });
 		this.pinRow(item);
 		scrollToLine(view, item.rootLine);
 		if (item.depth > 0 && item.kind === 'heading')
 			window.requestAnimationFrame(() =>
 				window.requestAnimationFrame(() => {
+					if (this.rootPath !== targetRoot) return;
 					scrollToEmbeddedHeading(view, item.text);
 					this.pinRow(item);
 				}),
@@ -355,11 +361,13 @@ export default class EmbedOutlinePlugin extends Plugin {
 
 /** Scrolls a note to a line: the cursor moves there in the editor, the view scrolls there in reading view. */
 function scrollToLine(view: MarkdownView, line: number): void {
+	const safeLine = Number.isFinite(line) ? Math.max(0, Math.floor(line)) : 0;
 	if (view.getMode() === 'preview') {
-		view.previewMode.applyScroll(line);
+		view.previewMode.applyScroll(safeLine);
 		return;
 	}
-	const pos = { line, ch: 0 };
+	const lastLine = typeof view.editor.lastLine === 'function' ? Math.max(0, view.editor.lastLine()) : safeLine;
+	const pos = { line: Math.min(safeLine, lastLine), ch: 0 };
 	view.editor.setCursor(pos);
 	view.editor.scrollIntoView({ from: pos, to: pos }, true);
 }

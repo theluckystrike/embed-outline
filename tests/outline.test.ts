@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ITEMS, buildOutline, calloutAt, listHeadingAt, outlineLines, plainInline, toMarkdownList, wordsIn, type OutlineOptions } from '../src/outline';
+import { MAX_ITEMS, brokenAuditMarkdown, buildOutline, calloutAt, filterOutline, listHeadingAt, outlineLines, placeChain, plainInline, sectionEnd, toMarkdownList, wordsIn, type OutlineOptions } from '../src/outline';
 import { fakeSource } from './scan';
 
 const PRO: OutlineOptions = { callouts: true, listHeadings: true, maxDepth: 5, words: true, broken: true };
@@ -101,5 +101,33 @@ describe('toMarkdownList', () => {
 	it('gives an empty string for no rows', () => {
 		const o = buildOutline('E.md', fakeSource({ 'E.md': '' }), PRO);
 		expect(toMarkdownList(o, { linkText: (p) => p, words: true })).toBe('');
+	});
+});
+
+describe('defensive edge cases', () => {
+	it('returns 0 from wordsIn for NaN or non-finite bounds', () => {
+		expect(wordsIn(['one two three'], Number.NaN, 1)).toBe(0);
+		expect(wordsIn(['one two three'], 0, Number.NaN)).toBe(0);
+		expect(wordsIn(['one two three'], 0, Number.POSITIVE_INFINITY)).toBe(0);
+	});
+
+	it('returns limit from sectionEnd when index is out of range', () => {
+		const note = { path: 'A.md', lines: ['# A', 'text'], headings: [{ text: 'A', level: 1, line: 0 }], embeds: [], callouts: [], listHeadings: [] };
+		expect(sectionEnd(note, -1)).toBe(2);
+		expect(sectionEnd(note, 5)).toBe(2);
+	});
+
+	it('handles nullish query in filterOutline and non-finite line in placeChain', () => {
+		const o = buildOutline('A.md', fakeSource({ 'A.md': '# Top\n## Sub\n' }), PRO);
+		expect(filterOutline(o.items, undefined as unknown as string).items).toHaveLength(1);
+		expect(placeChain(o.items, { kind: 'line', line: Number.NaN }).map((r) => r.text)).toEqual(['Top']);
+	});
+
+	it('formats Windows-style paths cleanly in brokenAuditMarkdown', () => {
+		const md = brokenAuditMarkdown('Folder\\Root.md', [
+			{ kind: 'broken', link: 'Missing', missing: 'note', sourcePath: 'Folder\\Sub\\Part.md', line: 0, rootLine: 0, depth: 1, trail: ['Root'] },
+		]);
+		expect(md).toContain('[[Root]]');
+		expect(md).toContain('[[Part]]');
 	});
 });
