@@ -1,9 +1,15 @@
 import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { proValueCardSettingItem, sponsorsSettingItems } from './license/github-obsidian';
 import { MAX_DEPTH } from './outline';
 import { PRO_UI, isPro } from './pro';
 import type EmbedOutlinePlugin from './main';
 import { helloSettingItems } from './hello/settings';
+
+export const PRO_VALUE_FEATURES = [
+	'Nested embeds inside embedded notes up to 5 levels deep',
+	'Section and note word counts including embedded text',
+	'Broken embed audit marks and linked Markdown outline export',
+];
 
 export interface EmbedOutlineSettings {
 	/** Callout titles as outline rows. */
@@ -60,6 +66,15 @@ export class EmbedOutlineSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			...(!isPro()
+				? [
+						proValueCardSettingItem({
+							pluginId: 'embed-outline',
+							surface: 'settings',
+							proFeatures: PRO_VALUE_FEATURES,
+						}),
+					]
+				: []),
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Callout titles',
