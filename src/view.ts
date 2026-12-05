@@ -251,8 +251,17 @@ export class EmbedOutlineView extends ItemView {
 		if (o.broken > 0) stats.push(`${o.broken} broken`);
 		head.createDiv({ cls: 'embed-outline-stats', text: stats.join(', ') });
 		const buttons = head.createDiv({ cls: 'embed-outline-buttons' });
-		const fold = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Fold all' } });
-		setIcon(fold, 'chevrons-down-up');
+		const rowIds = rowKeys(o.items);
+		const foldableKeys = o.items.flatMap((it, i) => (it.children.length ? [rowIds[i]!] : []));
+		const allFolded = foldableKeys.length > 0 && foldableKeys.every((k) => this.folded.has(k));
+		const fold = buttons.createEl('button', {
+			cls: 'clickable-icon',
+			attr: {
+				'aria-label': 'Fold all',
+				'aria-pressed': allFolded ? 'true' : 'false',
+			},
+		});
+		setIcon(fold, allFolded ? 'chevrons-up-down' : 'chevrons-down-up');
 		fold.addEventListener('click', () => this.foldAll());
 		const audit = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Audit broken embeds (pro feature)', 'data-action': 'audit-broken' } });
 		setIcon(audit, 'alert-triangle');
@@ -284,9 +293,16 @@ export class EmbedOutlineView extends ItemView {
 			this.rowKeyOf.set(source, key);
 			const searching = this.query.trim().length > 0;
 			const folded = !searching && this.folded.has(key);
+			const label = rowLabel(it);
 			if (it.children.length) {
 				node.setAttr('aria-expanded', folded ? 'false' : 'true');
-				const toggle = row.createSpan({ cls: 'embed-outline-fold' });
+				const toggle = row.createSpan({
+					cls: 'embed-outline-fold',
+					attr: {
+						role: 'button',
+						'aria-label': folded ? `Expand ${label}` : `Collapse ${label}`,
+					},
+				});
 				setIcon(toggle, folded ? 'chevron-right' : 'chevron-down');
 				toggle.addEventListener('click', (evt) => {
 					evt.stopPropagation();
@@ -301,7 +317,7 @@ export class EmbedOutlineView extends ItemView {
 			const icon = it.locked ? 'lock' : ICONS[it.kind];
 			if (icon) setIcon(row.createSpan({ cls: 'embed-outline-icon' }), icon);
 			if (it.kind === 'callout' && it.calloutType) row.setAttr('data-callout', it.calloutType);
-			row.createSpan({ cls: 'embed-outline-text', text: rowLabel(it) });
+			row.createSpan({ cls: 'embed-outline-text', text: label });
 			if (it.words !== undefined) row.createSpan({ cls: 'embed-outline-words', text: fmt(it.words) });
 			if (it.locked) setTooltip(row, 'Pro opens embeds inside embedded notes.');
 			else if (it.depth > 0) setTooltip(row, `From ${it.path.replace(/\.md$/, '')}. ${Platform.isMacOS ? 'Cmd' : 'Ctrl'}+click opens that note.`);
@@ -313,6 +329,14 @@ export class EmbedOutlineView extends ItemView {
 				if (evt.key === 'Enter' || evt.key === ' ') {
 					evt.preventDefault();
 					go(evt);
+				} else if (evt.key === 'ArrowLeft' && !searching && it.children.length && !folded) {
+					evt.preventDefault();
+					this.folded.add(key);
+					this.draw();
+				} else if (evt.key === 'ArrowRight' && !searching && it.children.length && folded) {
+					evt.preventDefault();
+					this.folded.delete(key);
+					this.draw();
 				}
 			});
 			if (it.children.length && !folded) this.drawItems(node.createDiv({ cls: 'embed-outline-children', attr: { role: 'group' } }), it.children, key);

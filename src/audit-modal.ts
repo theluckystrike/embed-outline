@@ -46,6 +46,7 @@ export class BrokenEmbedAuditModal extends Modal {
 				cls: 'embed-outline-audit-jump',
 				text: `Open ${entry.sourcePath}:${entry.line + 1}`,
 				href: '#',
+				attr: { 'aria-label': `Open ${entry.sourcePath} at line ${entry.line + 1}` },
 			});
 			jump.addEventListener('click', (evt) => {
 				evt.preventDefault();

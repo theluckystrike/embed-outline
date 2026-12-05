@@ -1,9 +1,9 @@
 {
 	"id": "embed-outline",
 	"name": "Embed Outline",
-	"version": "1.4.9",
+	"version": "1.4.13",
 	"changes": [
-		"The Pro notice of Embed Outline now says that one payment turns on Pro in every NoteMods plugin."
+		"Outline tree rows now support Left and Right arrow folding, accessible fold toggle labels, and toggle state on Fold all."
 	],
 	"tip": "Click a heading row in an embedded note to scroll to that heading inside the embed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Embed Outline is one of over 100 small plugins that I make. Thank you for using it.",
