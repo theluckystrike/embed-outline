@@ -40,16 +40,38 @@ describe('EmbedOutlineView accessibility and keyboard folding', () => {
 		expect(collapsedToggle?.getAttribute('aria-label')).toBe('Expand Book');
 	});
 
-	it('collapses with ArrowLeft and expands with ArrowRight on treeitem rows', () => {
+	it('collapses with ArrowLeft and expands with ArrowRight while keeping focus on the row', () => {
 		const { view, texts } = setup();
 		expect(texts()).toHaveLength(6);
 
 		const firstRow = () => view.contentEl.querySelector<HTMLElement>('.embed-outline-row')!;
+		firstRow().focus();
 		firstRow().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
 		expect(texts()).toEqual(['Book', 'Other']);
+		expect(document.activeElement).toBe(firstRow());
 
 		firstRow().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 		expect(texts()).toHaveLength(6);
+		expect(document.activeElement).toBe(firstRow());
+	});
+
+	it('moves focus across outline rows with ArrowDown, ArrowUp, Home, and End', () => {
+		const { view } = setup();
+		const rows = Array.from(view.contentEl.querySelectorAll<HTMLElement>('.embed-outline-row'));
+		expect(rows.length).toBeGreaterThanOrEqual(3);
+
+		rows[0]!.focus();
+		rows[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		expect(document.activeElement).toBe(rows[1]);
+
+		rows[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+		expect(document.activeElement).toBe(rows[rows.length - 1]);
+
+		rows[rows.length - 1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+		expect(document.activeElement).toBe(rows[rows.length - 2]);
+
+		rows[rows.length - 2]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+		expect(document.activeElement).toBe(rows[0]);
 	});
 
 	it('updates aria-pressed on the Fold all toggle button', () => {

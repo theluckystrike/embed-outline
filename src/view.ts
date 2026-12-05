@@ -61,6 +61,7 @@ export class EmbedOutlineView extends ItemView {
 	/** The drawn row element and fold key of each source row, for the current section mark. */
 	private readonly rowEls = new Map<OutlineItem, HTMLElement>();
 	private readonly rowKeyOf = new Map<OutlineItem, string>();
+	private readonly keyRowEls = new Map<string, HTMLElement>();
 	/** Search results are copies: the source row of each copy. */
 	private readonly origins = new Map<OutlineItem, OutlineItem>();
 
@@ -131,7 +132,26 @@ export class EmbedOutlineView extends ItemView {
 	private clearRows(): void {
 		this.rowEls.clear();
 		this.rowKeyOf.clear();
+		this.keyRowEls.clear();
 		this.origins.clear();
+	}
+
+	private focusRow(key: string): void {
+		this.keyRowEls.get(key)?.focus();
+	}
+
+	private moveFocus(current: HTMLElement, target: number | 'first' | 'last'): void {
+		const rows = Array.from(this.contentEl.querySelectorAll<HTMLElement>('.embed-outline-row'));
+		if (!rows.length) return;
+		const index = rows.indexOf(current);
+		if (index < 0) return;
+		const nextIndex =
+			target === 'first'
+				? 0
+				: target === 'last'
+					? rows.length - 1
+					: Math.max(0, Math.min(rows.length - 1, index + target));
+		rows[nextIndex]?.focus();
 	}
 
 	private paintActive(reveal: boolean): void {
@@ -291,6 +311,7 @@ export class EmbedOutlineView extends ItemView {
 			const source = this.origins.get(it) ?? it;
 			this.rowEls.set(source, row);
 			this.rowKeyOf.set(source, key);
+			this.keyRowEls.set(key, row);
 			const searching = this.query.trim().length > 0;
 			const folded = !searching && this.folded.has(key);
 			const label = rowLabel(it);
@@ -329,14 +350,28 @@ export class EmbedOutlineView extends ItemView {
 				if (evt.key === 'Enter' || evt.key === ' ') {
 					evt.preventDefault();
 					go(evt);
+				} else if (evt.key === 'ArrowDown') {
+					evt.preventDefault();
+					this.moveFocus(row, 1);
+				} else if (evt.key === 'ArrowUp') {
+					evt.preventDefault();
+					this.moveFocus(row, -1);
+				} else if (evt.key === 'Home') {
+					evt.preventDefault();
+					this.moveFocus(row, 'first');
+				} else if (evt.key === 'End') {
+					evt.preventDefault();
+					this.moveFocus(row, 'last');
 				} else if (evt.key === 'ArrowLeft' && !searching && it.children.length && !folded) {
 					evt.preventDefault();
 					this.folded.add(key);
 					this.draw();
+					this.focusRow(key);
 				} else if (evt.key === 'ArrowRight' && !searching && it.children.length && folded) {
 					evt.preventDefault();
 					this.folded.delete(key);
 					this.draw();
+					this.focusRow(key);
 				}
 			});
 			if (it.children.length && !folded) this.drawItems(node.createDiv({ cls: 'embed-outline-children', attr: { role: 'group' } }), it.children, key);

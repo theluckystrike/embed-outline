@@ -1,9 +1,9 @@
 {
 	"id": "embed-outline",
 	"name": "Embed Outline",
-	"version": "1.4.13",
+	"version": "1.4.14",
 	"changes": [
-		"Outline tree rows now support Left and Right arrow folding, accessible fold toggle labels, and toggle state on Fold all."
+		"Added ArrowDown, ArrowUp, Home, and End keyboard navigation across outline rows and preserved focus when folding with Left and Right arrows."
 	],
 	"tip": "Click a heading row in an embedded note to scroll to that heading inside the embed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Embed Outline is one of over 100 small plugins that I make. Thank you for using it.",
