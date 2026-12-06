@@ -52,6 +52,10 @@ The arrow at the start of a row folds it. The button at the top folds all top-le
 
 While the panel stays open, it remembers the folds of up to 20 notes.
 
+### Pin the outline
+
+Select the pin button in the panel header, or run the command "Pin or unpin the outline to the current note", to lock the outline to your current note. While pinned, opening embedded notes in other tabs keeps the master outline visible and live as you edit. Select the pin button again to follow the active note.
+
 ### Follow your place
 
 <img src="https://raw.githubusercontent.com/theluckystrike/embed-outline/HEAD/docs/current-section.png" alt="The manuscript scrolled into the embedded Chapter 2, with the row First entries marked in the outline" width="720">

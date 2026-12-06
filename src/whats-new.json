@@ -1,9 +1,9 @@
 {
 	"id": "embed-outline",
 	"name": "Embed Outline",
-	"version": "1.4.15",
+	"version": "1.5.0",
 	"changes": [
-		"Updated the Pro settings card with both direct GitHub Sponsors options ($29 lifetime one-time and $9/mo monthly, cancel anytime) and accessible link labels."
+		"Added a pin button in the outline header and a toggle command so you can keep a master note outline open while editing embedded notes in other tabs."
 	],
 	"tip": "Click a heading row in an embedded note to scroll to that heading inside the embed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Embed Outline is one of over 100 small plugins that I make. Thank you for using it.",

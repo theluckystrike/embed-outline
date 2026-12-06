@@ -24,6 +24,7 @@ export default class EmbedOutlinePlugin extends Plugin {
 	/** The note the outline shows: the last Markdown note that was active. */
 	private rootPath: string | null = null;
 	private rootLeaf: WorkspaceLeaf | null = null;
+	private pinned = false;
 	private last: Outline | null = null;
 	private timer: number | null = null;
 	private generation = 0;
@@ -67,6 +68,15 @@ export default class EmbedOutlinePlugin extends Plugin {
 			},
 		});
 		this.addCommand({
+			id: 'toggle-pin',
+			name: 'Pin or unpin the outline to the current note',
+			checkCallback: (checking) => {
+				if (!this.rootPath) return false;
+				if (!checking) this.togglePin();
+				return true;
+			},
+		});
+		this.addCommand({
 			id: 'audit-broken-embeds',
 			name: 'Audit broken embeds (up to 5 levels)',
 			checkCallback: (checking) => {
@@ -86,7 +96,13 @@ export default class EmbedOutlinePlugin extends Plugin {
 		this.registerEvent(this.app.vault.on('rename', (file, old) => this.onRename(file.path, old)));
 		this.registerEvent(
 			this.app.vault.on('delete', (file) => {
-				if (file.path === this.rootPath) this.rootPath = null;
+				if (file.path === this.rootPath) {
+					this.rootPath = null;
+					if (this.pinned) {
+						this.pinned = false;
+						for (const v of this.views()) v.setPinned();
+					}
+				}
 				if (this.isWatched(file.path)) this.scheduleRefresh(REFRESH_MS);
 			}),
 		);
@@ -114,6 +130,7 @@ export default class EmbedOutlinePlugin extends Plugin {
 			this.timer = null;
 		}
 		this.generation++;
+		this.pinned = false;
 		resetPro();
 	}
 
@@ -145,6 +162,25 @@ export default class EmbedOutlinePlugin extends Plugin {
 		return this.last;
 	}
 
+	/** Whether the outline is pinned to the current root note. */
+	isPinned(): boolean {
+		return this.pinned;
+	}
+
+	/** Pins or unpins the outline to the current root note. Unpinning switches back to the active note. */
+	togglePin(): boolean {
+		if (!this.pinned) {
+			if (!this.rootPath) return false;
+			this.pinned = true;
+			for (const v of this.views()) v.setPinned();
+			return true;
+		}
+		this.pinned = false;
+		for (const v of this.views()) v.setPinned();
+		this.onActiveLeaf(this.app.workspace.getMostRecentLeaf());
+		return false;
+	}
+
 	private isWatched(path: string): boolean {
 		return path === this.rootPath || (this.last?.paths.includes(path) ?? false);
 	}
@@ -152,6 +188,13 @@ export default class EmbedOutlinePlugin extends Plugin {
 	private onActiveLeaf(leaf: WorkspaceLeaf | null): void {
 		const view = leaf?.view;
 		if (!(view instanceof MarkdownView) || !view.file) return;
+		if (this.pinned) {
+			if (view.file.path === this.rootPath) {
+				this.rootLeaf = leaf;
+				this.syncFollow();
+			}
+			return;
+		}
 		this.rootLeaf = leaf;
 		if (view.file.path === this.rootPath) {
 			this.syncFollow();

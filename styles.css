@@ -38,6 +38,10 @@
 	align-items: center;
 }
 
+.embed-outline-buttons .clickable-icon.is-active {
+	color: var(--interactive-accent);
+}
+
 .embed-outline-search {
 	display: flex;
 	gap: var(--size-2-1);

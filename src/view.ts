@@ -123,6 +123,11 @@ export class EmbedOutlineView extends ItemView {
 		return this.outline;
 	}
 
+	/** Redraws the panel header when the pinned state changes. */
+	setPinned(): void {
+		if (this.outline) this.draw();
+	}
+
 	/** Marks the current section: the deepest row of the chain that the panel shows. Null removes the mark. */
 	setActive(chain: OutlineItem[] | null): void {
 		this.active = chain?.length ? chain : null;
@@ -204,7 +209,7 @@ export class EmbedOutlineView extends ItemView {
 		const body = el.createDiv({ cls: 'embed-outline-body' });
 		const update = (): void => {
 			this.query = input.value;
-			const fold = el.querySelector<HTMLButtonElement>('.embed-outline-buttons button');
+			const fold = el.querySelector<HTMLButtonElement>('.embed-outline-buttons button[data-action="fold-all"]');
 			if (fold) fold.disabled = this.query.trim().length > 0;
 			body.empty();
 			this.clearRows();
@@ -266,7 +271,10 @@ export class EmbedOutlineView extends ItemView {
 		const head = el.createDiv({ cls: 'embed-outline-header' });
 		const name = o.path.split('/').pop()?.replace(/\.md$/, '') ?? o.path;
 		head.createDiv({ cls: 'embed-outline-title', text: name });
-		const stats: string[] = [`${o.embeds} ${o.embeds === 1 ? 'embed' : 'embeds'}`];
+		const pinned = this.plugin.isPinned?.() ?? false;
+		const stats: string[] = [];
+		if (pinned) stats.push('Pinned');
+		stats.push(`${o.embeds} ${o.embeds === 1 ? 'embed' : 'embeds'}`);
 		if (o.words !== undefined) stats.push(`${fmt(o.words)} words`);
 		if (o.broken > 0) stats.push(`${o.broken} broken`);
 		head.createDiv({ cls: 'embed-outline-stats', text: stats.join(', ') });
@@ -279,10 +287,21 @@ export class EmbedOutlineView extends ItemView {
 			attr: {
 				'aria-label': 'Fold all',
 				'aria-pressed': allFolded ? 'true' : 'false',
+				'data-action': 'fold-all',
 			},
 		});
 		setIcon(fold, allFolded ? 'chevrons-up-down' : 'chevrons-down-up');
 		fold.addEventListener('click', () => this.foldAll());
+		const pin = buttons.createEl('button', {
+			cls: pinned ? 'clickable-icon is-active' : 'clickable-icon',
+			attr: {
+				'aria-label': pinned ? 'Unpin outline' : 'Pin outline to this note',
+				'aria-pressed': pinned ? 'true' : 'false',
+				'data-action': 'pin-outline',
+			},
+		});
+		setIcon(pin, pinned ? 'pin-off' : 'pin');
+		pin.addEventListener('click', () => this.plugin.togglePin?.());
 		const audit = buttons.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Audit broken embeds (pro feature)', 'data-action': 'audit-broken' } });
 		setIcon(audit, 'alert-triangle');
 		audit.addEventListener('click', () => void this.plugin.auditBrokenEmbeds('header-audit'));
