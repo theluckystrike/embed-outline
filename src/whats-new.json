@@ -1,9 +1,9 @@
 {
 	"id": "embed-outline",
 	"name": "Embed Outline",
-	"version": "1.4.14",
+	"version": "1.4.15",
 	"changes": [
-		"Added ArrowDown, ArrowUp, Home, and End keyboard navigation across outline rows and preserved focus when folding with Left and Right arrows."
+		"Updated the Pro settings card with both direct GitHub Sponsors options ($29 lifetime one-time and $9/mo monthly, cancel anytime) and accessible link labels."
 	],
 	"tip": "Click a heading row in an embedded note to scroll to that heading inside the embed.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Embed Outline is one of over 100 small plugins that I make. Thank you for using it.",
