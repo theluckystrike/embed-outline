@@ -201,11 +201,11 @@ The tests check 34 golden cases for the outline and search rules, and an end-to-
 
 MIT
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Embed Outline.
-2. Open the Embed Outline settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Enable Embed Outline under Community plugins and open any note that embeds another note with `![[Note name]]`.
+2. Open the Embed outline tab in the right sidebar, or run "Open the outline panel" from the command palette, to see your main headings and every embedded note's headings in one tree.
+3. Click any row to jump directly to that section, hold Ctrl (Cmd on macOS) and click to open the embedded note in a new tab, or type in "Search outline" to filter headings and callouts.
 
 ## Free and Pro comparison
 
@@ -220,3 +220,7 @@ MIT
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a custom Obsidian plugin or tailored vault workflow, check [NoteMods Custom](https://notemods.com/custom/) for a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For existing plugins across your vault, [NoteMods Pro](https://notemods.com/pro/) unlocks all 278+ NoteMods plugins for $9/mo monthly or $29 lifetime.
